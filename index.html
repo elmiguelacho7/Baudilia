@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cuidado de Baudilia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:12px 12px 40px}
+.hdr{text-align:center;padding:18px 0 12px}
+.hdr h1{font-size:20px;font-weight:600;color:#1a1a1a}
+.reloj{font-size:13px;color:#555;font-weight:500;margin-top:6px}
+.dnav{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:white;border-radius:10px;margin-bottom:14px;border:1px solid #e8e8e4}
+.dnav button{background:none;border:none;font-size:22px;cursor:pointer;color:#888;padding:2px 8px}
+.dlabel{font-size:14px;font-weight:600;color:#1a1a1a}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;padding:9px;border:1px solid #e0e0db;border-radius:10px;background:white;font-size:13px;cursor:pointer;color:#888;font-family:inherit}
+.tab.on{background:#1a1a1a;color:white;border-color:#1a1a1a;font-weight:500}
+.sec{background:white;border:1px solid #e8e8e4;border-radius:14px;padding:14px;margin-bottom:12px}
+.stitle{font-size:10px;font-weight:600;color:#aaa;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:12px}
+.alerta-banner{border-radius:12px;padding:11px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;animation:pulse 1.8s ease-in-out infinite}
+.alerta-banner.med{background:#FFF3E0;border:1px solid #FFCC80}
+.alerta-banner.liq{background:#E3F2FD;border:1px solid #90CAF9}
+.alerta-banner.liqwarn{background:#FFEBEE;border:1px solid #EF9A9A}
+.alerta-banner.resp{background:#F3E5F5;border:1px solid #CE93D8}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.75}}
+.alerta-icon{font-size:22px;flex-shrink:0}
+.alerta-txt strong{display:block;font-size:13px;font-weight:600;color:#1a1a1a}
+.alerta-txt span{font-size:11px;color:#666}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0ec}
+.mrow:first-child{padding-top:0}
+.mrow:last-child{border-bottom:none;padding-bottom:0}
+.mrow.alerta{background:#FFF8E1;border-radius:10px;padding:9px 10px;margin:2px -6px;border-bottom:none}
+.cbtn{width:26px;height:26px;border-radius:50%;border:2px solid #ddd;background:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.15s}
+.cbtn.ok{background:#1D9E75;border-color:#1D9E75;color:white}
+.minfo{flex:1}
+.mname{font-size:14px;color:#1a1a1a;font-weight:500}
+.mtime{font-size:11px;color:#999;margin-top:2px}
+.now-badge{font-size:10px;background:#E65100;color:white;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle;font-weight:600}
+.liq-bar-wrap{background:#f0f0ec;border-radius:8px;height:16px;overflow:hidden;margin:10px 0 6px}
+.liq-bar{height:100%;border-radius:8px;transition:width 0.4s,background 0.4s;background:#378ADD}
+.liq-bar.warn{background:#FF8F00}
+.liq-bar.full{background:#1D9E75}
+.liq-total{font-size:14px;font-weight:600;color:#1a1a1a;text-align:center;margin-bottom:14px}
+.liq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.liq-card{border:1px solid #e8e8e4;border-radius:10px;padding:10px 6px;text-align:center}
+.liq-card.active{border-color:#378ADD;background:#F0F7FF}
+.liq-icon{font-size:22px;display:block;margin-bottom:4px}
+.liq-label{font-size:11px;color:#999;display:block}
+.liq-ml{font-size:13px;font-weight:600;color:#1a1a1a;display:block;margin-top:2px}
+.add-row{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #f0f0ec;align-items:center}
+.add-row select,.add-row input{padding:8px 10px;border:1px solid #e0e0db;border-radius:8px;font-size:13px;background:#fafaf8;color:#1a1a1a;font-family:inherit}
+.add-row select{flex:1}
+.add-row input{width:82px}
+.add-row button{padding:8px 14px;background:#378ADD;color:white;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;white-space:nowrap}
+.liq-log{margin-top:12px;padding-top:10px;border-top:1px solid #f0f0ec}
+.liq-log-title{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px}
+.liq-entry{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f5f5f0;font-size:12px;color:#666}
+.liq-entry:last-child{border-bottom:none}
+.liq-entry-l{display:flex;align-items:center;gap:6px}
+.del{background:none;border:none;color:#ccc;cursor:pointer;font-size:16px;padding:0 4px}
+.frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0ec}
+.frow:last-child{border-bottom:none}
+.sqbtn{width:22px;height:22px;border-radius:5px;border:2px solid #ddd;background:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.15s}
+.sqbtn.ok{background:#639922;border-color:#639922;color:white}
+.fname{font-size:14px;color:#1a1a1a;font-weight:500}
+.resp-instruc{background:#F3E5F5;border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid #CE93D8}
+.resp-instruc-title{font-size:13px;font-weight:600;color:#6A1B9A;margin-bottom:5px}
+.resp-instruc-desc{font-size:12px;color:#7B1FA2;line-height:1.6}
+.resp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.resp-slot{border:1px solid #e0e0db;border-radius:10px;padding:10px 6px;text-align:center;background:white;cursor:pointer;transition:all 0.15s}
+.resp-slot.done{background:#EDE7F6;border-color:#9575CD}
+.resp-slot-hora{font-size:10px;color:#aaa;display:block;margin-bottom:3px}
+.resp-slot-icon{font-size:20px;display:block}
+.resp-slot-time{font-size:10px;font-weight:600;color:#6A1B9A;display:block;margin-top:3px;min-height:13px}
+.resp-counter{text-align:center;font-size:13px;color:#888;margin-top:6px}
+.resp-next{text-align:center;font-size:12px;color:#7B1FA2;font-weight:500;margin-top:4px;min-height:16px}
+.nebul-info{background:#E8F5E9;border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid #A5D6A7}
+.nebul-info-title{font-size:13px;font-weight:600;color:#2E7D32;margin-bottom:5px}
+.nebul-info-desc{font-size:12px;color:#388E3C;line-height:1.6}
+.nebul-toggle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nebul-toggle-label{font-size:14px;font-weight:500;color:#1a1a1a}
+.toggle-btn{position:relative;width:46px;height:26px;background:#ddd;border-radius:13px;border:none;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle-btn.on{background:#1D9E75}
+.toggle-btn::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:white;border-radius:50%;transition:left 0.2s}
+.toggle-btn.on::after{left:23px}
+.nebul-list{display:none}
+.nebul-list.show{display:block}
+.nebul-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0ec}
+.nebul-row:first-child{padding-top:0}
+.nebul-row:last-child{border-bottom:none;padding-bottom:0}
+.nebul-col{flex:1}
+.nebul-name{font-size:14px;font-weight:500;color:#1a1a1a}
+.nebul-hora{font-size:11px;color:#999;margin-top:2px}
+.nebul-hora.ok{color:#1D9E75;font-weight:500}
+.add-hora-btn{flex-shrink:0;background:none;border:1px solid #e0e0db;border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer;color:#888;font-family:inherit}
+.notes{width:100%;border:1px solid #e0e0db;border-radius:10px;padding:10px 12px;font-size:14px;color:#1a1a1a;background:#fafaf8;resize:none;font-family:inherit;min-height:80px;line-height:1.5}
+.notes:focus{outline:none;border-color:#378ADD}
+.sbtn{width:100%;padding:14px;background:#1a1a1a;color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;font-family:inherit}
+.sbtn:active{opacity:0.85}
+.view{display:none}.view.on{display:block}
+.hitem{padding:12px 0;border-bottom:1px solid #f0f0ec}
+.hitem:last-child{border-bottom:none}
+.hdate{font-size:14px;font-weight:600;color:#1a1a1a}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;margin:3px 3px 0 0;font-weight:500}
+.bg{background:#EAF3DE;color:#3B6D11}.bb{background:#E6F1FB;color:#185FA5}
+.ba{background:#FFF3E0;color:#E65100}.bp{background:#EDE7F6;color:#4527A0}.bn{background:#E8F5E9;color:#2E7D32}
+.hnote{font-size:12px;color:#999;font-style:italic;margin-top:5px;line-height:1.4}
+.empty{font-size:13px;color:#aaa;padding:10px 0}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);color:white;padding:10px 22px;border-radius:22px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.toast.show{opacity:1}
+.info-banner{background:#E8F5E9;border:1px solid #A5D6A7;border-radius:10px;padding:10px 14px;font-size:12px;color:#2E7D32;margin-bottom:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>💙 Cuidado de Baudilia</h1>
+    <div class="reloj" id="reloj">00:00:00</div>
+  </div>
+  <div class="info-banner">Abre esta página en el navegador del móvil y añádela a tu pantalla de inicio para acceso rápido. Funciona sin internet.</div>
+  <div id="alertas"></div>
+  <div class="dnav">
+    <button id="prevBtn">&#8249;</button>
+    <span class="dlabel" id="dlabel"></span>
+    <button id="nextBtn">&#8250;</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tabHoy" onclick="showTab('hoy')">📋 Hoy</button>
+    <button class="tab" id="tabHist" onclick="showTab('hist')">📅 Historial</button>
+  </div>
+  <div class="view on" id="vHoy">
+
+    <div class="sec">
+      <div class="stitle">💊 Medicamentos</div>
+      <div id="medList"></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle">💧 Control de líquidos — máx. 1000 ml</div>
+      <div class="liq-bar-wrap"><div class="liq-bar" id="liqBar" style="width:0%"></div></div>
+      <div class="liq-total" id="liqTotal">0 / 1000 ml</div>
+      <div class="liq-grid" id="liqGrid"></div>
+      <div style="padding-top:12px;border-top:1px solid #f0f0ec">
+        <div style="font-size:11px;color:#aaa;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.6px">Registrar ingesta</div>
+        <div class="add-row">
+          <select id="liqSel">
+            <option value="agua">💧 Agua</option>
+            <option value="sopa">🍲 Sopa</option>
+            <option value="jugo">🥤 Jugo</option>
+            <option value="leche">🥛 Leche</option>
+            <option value="te">☕ Té / infusión</option>
+            <option value="otro">🫙 Otro</option>
+          </select>
+          <input type="number" id="liqMl" placeholder="ml" min="10" max="500" value="100">
+          <button onclick="addLiq()">+ Agregar</button>
+        </div>
+      </div>
+      <div id="liqLog"></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle">🍽️ Comidas</div>
+      <div id="foodList"></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle">🫧 Ejercicio de respiración con pelota</div>
+      <div class="resp-instruc">
+        <div class="resp-instruc-title">¿Cómo se hace?</div>
+        <div class="resp-instruc-desc">
+          Sostener la pelota frente a la boca y <strong>soplar lentamente</strong> hasta moverla o comprimirla.<br>
+          Repetir <strong>10 veces por sesión</strong> · Cada <strong>2 horas</strong> durante el día.<br>
+          Toca cada cuadro al completar la sesión.
+        </div>
+      </div>
+      <div class="resp-grid" id="respSlots"></div>
+      <div class="resp-counter" id="respCounter"></div>
+      <div class="resp-next" id="respNext"></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle">💨 Nebulizaciones</div>
+      <div class="nebul-info">
+        <div class="nebul-info-title">Fórmula de nebulización</div>
+        <div class="nebul-info-desc">
+          <strong>12 gotas de Budecor</strong> + <strong>1 cápsula de suero</strong><br>
+          Aplicar solo cuando sea necesario según indicación médica.
+        </div>
+      </div>
+      <div class="nebul-toggle">
+        <span class="nebul-toggle-label">¿Se aplicó nebulización hoy?</span>
+        <button class="toggle-btn" id="nebulToggle" onclick="toggleNebul()"></button>
+      </div>
+      <div class="nebul-list" id="nebulList"></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle">📝 Notas y síntomas</div>
+      <textarea class="notes" id="notesArea" placeholder="Ej: presión 130/80, durmió bien, dolor en el pecho a las 3pm, temperatura 37.2°..."></textarea>
+    </div>
+    <button class="sbtn" onclick="saveDay()">Guardar registro del día</button>
+  </div>
+
+  <div class="view" id="vHist">
+    <div class="sec">
+      <div class="stitle">📅 Días anteriores</div>
+      <div id="histList"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var MEDS=[
+  {n:'Exameprazol',d:'1 pastilla',t:'Primera hora de la mañana',h:7},
+  {n:'Tensión — pastillero azul',d:'1/4 pastilla',t:'Primera hora de la mañana',h:7},
+  {n:'Bipropil',d:'1 pastilla',t:'8:00 AM',h:8},
+  {n:'Asaprol',d:'1 pastilla',t:'9:00 AM',h:9},
+  {n:'Furesamida',d:'1 pastilla',t:'9:00 AM',h:9},
+  {n:'Actumir',d:'1 pastilla',t:'Luego del desayuno',h:9},
+  {n:'Celestia',d:'1 pastilla',t:'10:00 AM',h:10},
+  {n:'Espirelactona',d:'1 pastilla',t:'4:00 PM',h:16},
+  {n:'Alorbastatina',d:'1 pastilla',t:'9:00 PM',h:21},
+  {n:'Clenoxan',d:'1 pastilla',t:'9:00 PM',h:21},
+  {n:'Melatotina + Alprazolane',d:'1 pastilla',t:'Final de noche',h:22}
+];
+var FOODS=['Desayuno','Almuerzo','Merienda','Cena'];
+var RESP_HORAS=['8:00 AM','10:00 AM','12:00 PM','2:00 PM','4:00 PM','6:00 PM'];
+var RESP_H=[8,10,12,14,16,18];
+var NEBUL_NOMBRES=['1ª nebulización','2ª nebulización','3ª nebulización','4ª nebulización'];
+var LIQ_ICONS={agua:'💧',sopa:'🍲',jugo:'🥤',leche:'🥛',te:'☕',otro:'🫙'};
+var LIQ_LABELS={agua:'Agua',sopa:'Sopa',jugo:'Jugo',leche:'Leche',te:'Té',otro:'Otro'};
+var MAX_ML=1000;
+var cur=new Date();cur.setHours(0,0,0,0);
+var state={};
+var lastAlertSound=0;
+var audioCtx=null;
+
+function getAudio(){if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}return audioCtx;}
+function playBeep(freq,dur){var ctx=getAudio();if(!ctx)return;try{var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=freq||440;g.gain.setValueAtTime(0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+(dur||0.3));o.start(ctx.currentTime);o.stop(ctx.currentTime+(dur||0.3));}catch(e){}}
+function playMedAlert(){playBeep(520,0.15);setTimeout(function(){playBeep(660,0.2);},200);}
+function playSave(){playBeep(600,0.1);setTimeout(function(){playBeep(800,0.15);},130);}
+
+function dk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function load(){try{state=JSON.parse(localStorage.getItem('baudilia_v5')||'{}');}catch(e){state={};}}
+function saveState(){try{localStorage.setItem('baudilia_v5',JSON.stringify(state));}catch(e){}}
+function gd(){
+  var k=dk(cur);
+  if(!state[k])state[k]={m:{},liq:[],f:{},resp:[],nebulOn:false,nebul:[],notes:''};
+  if(!state[k].liq)state[k].liq=[];
+  if(!state[k].resp)state[k].resp=[];
+  if(!state[k].nebul)state[k].nebul=[];
+  return state[k];
+}
+function nowTime(){var n=new Date();return(n.getHours()<10?'0':'')+n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();}
+function isToday(){var t=new Date();t.setHours(0,0,0,0);return cur.getTime()===t.getTime();}
+function fmtDate(d){
+  var days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var today=new Date();today.setHours(0,0,0,0);
+  var diff=(d-today)/86400000;
+  if(diff===0)return 'Hoy, '+d.getDate()+' '+months[d.getMonth()];
+  if(diff===-1)return 'Ayer, '+d.getDate()+' '+months[d.getMonth()];
+  return days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()];
+}
+function totalLiq(){return(gd().liq||[]).reduce(function(s,e){return s+e.ml;},0);}
+
+function renderAlertas(){
+  if(!isToday()){document.getElementById('alertas').innerHTML='';return;}
+  var html='';var d=gd();var total=totalLiq();
+  var h=new Date().getHours();var alertSound=false;
+  var pendMeds=MEDS.filter(function(m,i){return!d.m[i]&&m.h!==undefined&&h>=m.h&&h<m.h+2;});
+  if(pendMeds.length){html+='<div class="alerta-banner med"><span class="alerta-icon">💊</span><div class="alerta-txt"><strong>Medicamento pendiente</strong><span>'+pendMeds.map(function(m){return m.n;}).join(', ')+'</span></div></div>';alertSound=true;}
+  var respPend=null;
+  for(var i=0;i<RESP_H.length;i++){if(h>=RESP_H[i]&&h<RESP_H[i]+2&&!d.resp[i]){respPend=i;break;}}
+  if(respPend!==null){html+='<div class="alerta-banner resp"><span class="alerta-icon">🫧</span><div class="alerta-txt"><strong>Ejercicio de respiración</strong><span>Hora de soplar la pelota — sesión de las '+RESP_HORAS[respPend]+'</span></div></div>';alertSound=true;}
+  if(total>=900&&total<MAX_ML){html+='<div class="alerta-banner liqwarn"><span class="alerta-icon">⚠️</span><div class="alerta-txt"><strong>Casi en el límite de líquidos</strong><span>Llevan '+total+' ml — quedan '+(MAX_ML-total)+' ml</span></div></div>';}
+  if(total>=MAX_ML){html+='<div class="alerta-banner liqwarn"><span class="alerta-icon">🚫</span><div class="alerta-txt"><strong>Límite alcanzado</strong><span>No más líquidos por hoy (1000 ml completados)</span></div></div>';}
+  var minSinLiq=999;
+  if(d.liq&&d.liq.length){var last=d.liq[d.liq.length-1];var pts=last.hora.split(':');var lMs=new Date();lMs.setHours(+pts[0],+pts[1],0,0);minSinLiq=Math.floor((new Date()-lMs)/60000);}
+  if(minSinLiq>=120&&total<MAX_ML){html+='<div class="alerta-banner liq"><span class="alerta-icon">💧</span><div class="alerta-txt"><strong>Recordatorio de líquidos</strong><span>Hace '+Math.floor(minSinLiq/60)+'h '+(minSinLiq%60)+'min sin registrar ingesta</span></div></div>';alertSound=true;}
+  document.getElementById('alertas').innerHTML=html;
+  var nowMs=Date.now();
+  if(alertSound&&nowMs-lastAlertSound>120000){lastAlertSound=nowMs;playMedAlert();}
+}
+
+function renderReloj(){var n=new Date();document.getElementById('reloj').textContent=(n.getHours()<10?'0':'')+n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes()+':'+(n.getSeconds()<10?'0':'')+n.getSeconds();}
+
+function renderMeds(){
+  var d=gd();var h=new Date().getHours();
+  document.getElementById('medList').innerHTML=MEDS.map(function(m,i){
+    var pend=isToday()&&!d.m[i]&&m.h!==undefined&&h>=m.h&&h<m.h+2;
+    return '<div class="mrow'+(pend?' alerta':'')+'"><button class="cbtn'+(d.m[i]?' ok':'')+'" onclick="tm('+i+')">'+(d.m[i]?'✓':'')+'</button>'+
+      '<div class="minfo"><div class="mname">'+m.n+(pend?'<span class="now-badge">AHORA</span>':'')+'</div><div class="mtime">'+m.t+' · '+m.d+'</div></div></div>';
+  }).join('');
+}
+
+function renderLiq(){
+  var d=gd();var total=totalLiq();var pct=Math.min(100,Math.round(total/MAX_ML*100));
+  var bar=document.getElementById('liqBar');bar.style.width=pct+'%';
+  bar.className='liq-bar'+(pct>=100?' full':pct>=80?' warn':'');
+  document.getElementById('liqTotal').textContent=total+' / '+MAX_ML+' ml';
+  var byType={};(d.liq||[]).forEach(function(e){if(!byType[e.tipo])byType[e.tipo]=0;byType[e.tipo]+=e.ml;});
+  document.getElementById('liqGrid').innerHTML=['agua','sopa','jugo','leche','te','otro'].map(function(t){
+    var ml=byType[t]||0;
+    return '<div class="liq-card'+(ml>0?' active':'')+'"><span class="liq-icon">'+LIQ_ICONS[t]+'</span><span class="liq-label">'+LIQ_LABELS[t]+'</span><span class="liq-ml">'+(ml>0?ml+' ml':'—')+'</span></div>';
+  }).join('');
+  var entries=(d.liq||[]).slice().reverse();
+  document.getElementById('liqLog').innerHTML=entries.length?'<div class="liq-log"><div class="liq-log-title">Registro del día</div>'+
+    entries.map(function(e,ri){var i=d.liq.length-1-ri;
+      return '<div class="liq-entry"><div class="liq-entry-l"><span>'+LIQ_ICONS[e.tipo]+'</span><span>'+LIQ_LABELS[e.tipo]+' — '+e.ml+' ml</span></div>'+
+        '<div style="display:flex;align-items:center;gap:6px"><span style="color:#aaa">'+e.hora+'</span><button class="del" onclick="delLiq('+i+')">×</button></div></div>';
+    }).join('')+'</div>':'';
+}
+
+function addLiq(){
+  var tipo=document.getElementById('liqSel').value;var ml=parseInt(document.getElementById('liqMl').value)||0;if(ml<=0)return;
+  var d=gd();var total=totalLiq();
+  if(total>=MAX_ML){showToast('🚫 Límite de 1000 ml alcanzado','#c0392b');return;}
+  if(total+ml>MAX_ML){var r=MAX_ML-total;if(!confirm('Supera el límite. ¿Agregar solo '+r+' ml?'))return;ml=r;}
+  d.liq.push({tipo:tipo,ml:ml,hora:nowTime()});saveState();renderLiq();renderAlertas();
+  document.getElementById('liqMl').value='100';playBeep(600,0.15);
+}
+function delLiq(i){var d=gd();d.liq.splice(i,1);saveState();renderLiq();renderAlertas();}
+
+function renderFood(){
+  var d=gd();
+  document.getElementById('foodList').innerHTML=FOODS.map(function(f,i){
+    return '<div class="frow"><button class="sqbtn'+(d.f[i]?' ok':'')+'" onclick="tf('+i+')">'+(d.f[i]?'✓':'')+'</button><span class="fname">'+f+'</span></div>';
+  }).join('');
+}
+
+function renderResp(){
+  var d=gd();var done=d.resp.filter(Boolean).length;var h=new Date().getHours();
+  document.getElementById('respSlots').innerHTML=RESP_HORAS.map(function(hora,i){
+    var hecho=d.resp[i];var pasada=isToday()&&h>RESP_H[i]+1&&!hecho;
+    return '<div class="resp-slot'+(hecho?' done':pasada?' style="opacity:0.5"':'')+'" onclick="toggleResp('+i+')">'+
+      '<span class="resp-slot-hora">'+hora+'</span>'+
+      '<span class="resp-slot-icon">'+(hecho?'✅':'🫧')+'</span>'+
+      '<span class="resp-slot-time">'+(hecho&&typeof d.resp[i]==='string'?d.resp[i]:'')+'</span></div>';
+  }).join('');
+  document.getElementById('respCounter').textContent=done+' de '+RESP_HORAS.length+' sesiones completadas hoy';
+  var prox=null;
+  for(var i=0;i<RESP_H.length;i++){if(!d.resp[i]&&(!isToday()||new Date().getHours()<=RESP_H[i]+1)){prox=RESP_HORAS[i];break;}}
+  document.getElementById('respNext').textContent=prox?'Próxima sesión: '+prox:(done>=RESP_HORAS.length?'¡Todas las sesiones completadas hoy! 🎉':'');
+}
+
+function toggleResp(i){var d=gd();if(d.resp[i]){d.resp[i]=false;}else{d.resp[i]=nowTime();}saveState();renderResp();renderAlertas();playBeep(700,0.1);}
+
+function toggleNebul(){
+  var d=gd();d.nebulOn=!d.nebulOn;
+  if(d.nebulOn&&!d.nebul.length){for(var i=0;i<4;i++)d.nebul.push({hora:''});}
+  saveState();renderNebul();
+}
+
+function renderNebul(){
+  var d=gd();
+  document.getElementById('nebulToggle').className='toggle-btn'+(d.nebulOn?' on':'');
+  var list=document.getElementById('nebulList');
+  if(!d.nebulOn){list.className='nebul-list';return;}
+  list.className='nebul-list show';
+  list.innerHTML=NEBUL_NOMBRES.map(function(nombre,i){
+    var neb=d.nebul[i]||{hora:''};var hecho=neb.hora&&neb.hora.length>0;
+    return '<div class="nebul-row">'+
+      '<button class="cbtn'+(hecho?' ok':'')+'" onclick="marcarNebul('+i+')">'+(hecho?'✓':'')+'</button>'+
+      '<div class="nebul-col"><div class="nebul-name">'+nombre+'</div>'+
+      (hecho?'<div class="nebul-hora ok">Aplicada a las '+neb.hora+'</div>':'<div class="nebul-hora">Sin registrar</div>')+
+      '</div><button class="add-hora-btn" onclick="editHoraNebul('+i+')">'+(hecho?'Editar':'+ Hora')+'</button></div>';
+  }).join('');
+}
+
+function marcarNebul(i){var d=gd();if(!d.nebul[i])d.nebul[i]={hora:''};d.nebul[i].hora=d.nebul[i].hora?'':nowTime();saveState();renderNebul();playBeep(600,0.15);}
+function editHoraNebul(i){var d=gd();var h=prompt('¿A qué hora se aplicó? (ej: 10:30)');if(!h||!h.trim())return;if(!d.nebul[i])d.nebul[i]={hora:''};d.nebul[i].hora=h.trim();saveState();renderNebul();}
+
+function renderHist(){
+  var keys=Object.keys(state).sort().reverse();var el=document.getElementById('histList');
+  if(!keys.length){el.innerHTML='<p class="empty">No hay registros guardados aún.</p>';return;}
+  el.innerHTML=keys.map(function(k){
+    var d=state[k];
+    var mok=Object.values(d.m||{}).filter(Boolean).length;
+    var fok=Object.values(d.f||{}).filter(Boolean).length;
+    var rok=(d.resp||[]).filter(Boolean).length;
+    var nok=(d.nebul||[]).filter(function(n){return n&&n.hora;}).length;
+    var liqTot=(d.liq||[]).reduce(function(s,e){return s+e.ml;},0);
+    var parts=k.split('-');var dt=new Date(+parts[0],+parts[1]-1,+parts[2]);
+    return '<div class="hitem"><div class="hdate">'+fmtDate(dt)+'</div>'+
+      '<div style="margin-top:5px"><span class="badge bg">'+mok+'/'+MEDS.length+' meds</span>'+
+      '<span class="badge bb">'+liqTot+' ml</span><span class="badge ba">'+fok+'/'+FOODS.length+' comidas</span>'+
+      '<span class="badge bp">'+rok+'/6 resp.</span>'+(d.nebulOn?'<span class="badge bn">'+nok+' nebul.</span>':'')+
+      '</div>'+(d.notes?'<div class="hnote">"'+d.notes.substring(0,100)+(d.notes.length>100?'...':'')+'"</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+function showToast(msg,bg){var t=document.getElementById('toast');t.textContent=msg;t.style.background=bg||'#1D9E75';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+
+function render(){
+  document.getElementById('dlabel').textContent=fmtDate(cur);
+  var d=gd();document.getElementById('notesArea').value=d.notes||'';
+  renderMeds();renderLiq();renderFood();renderResp();renderNebul();renderAlertas();
+}
+function tm(i){var d=gd();d.m[i]=!d.m[i];saveState();playBeep(d.m[i]?700:400,0.15);renderMeds();renderAlertas();}
+function tf(i){var d=gd();d.f[i]=!d.f[i];saveState();playBeep(600,0.1);renderFood();}
+function saveDay(){var d=gd();d.notes=document.getElementById('notesArea').value;saveState();renderHist();playSave();showToast('✓ Registro guardado');}
+function showTab(tab){
+  document.getElementById('tabHoy').classList.toggle('on',tab==='hoy');
+  document.getElementById('tabHist').classList.toggle('on',tab==='hist');
+  document.getElementById('vHoy').classList.toggle('on',tab==='hoy');
+  document.getElementById('vHist').classList.toggle('on',tab==='hist');
+  if(tab==='hist')renderHist();
+}
+document.getElementById('prevBtn').onclick=function(){var n=new Date(cur);n.setDate(n.getDate()-1);cur=n;render();};
+document.getElementById('nextBtn').onclick=function(){var n=new Date(cur);n.setDate(n.getDate()+1);var t=new Date();t.setHours(0,0,0,0);if(n>t)return;cur=n;render();};
+load();render();
+setInterval(function(){renderReloj();if(new Date().getSeconds()===0){renderAlertas();renderMeds();renderResp();}},1000);
+</script>
+</body>
+</html>
